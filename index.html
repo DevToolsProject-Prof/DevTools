@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="In-page DevTools for mobile and desktop: floating orb, resizable bottom sheet, console with JS prompt, network recorder, element inspector and editable storage.">
+  <meta property="og:title" content="Aether | NEYY Inspector">
+  <meta property="og:description" content="In-page DevTools for mobile and desktop: floating orb, resizable bottom sheet, console with JS prompt, network recorder, element inspector and editable storage.">
+  <title>Aether | NEYY Inspector</title>
+  <link rel="icon" type="image/png" href="assets/icon32.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0b0e;
+      --bg-1: #0f1116;
+      --bg-2: #151821;
+      --line: #232734;
+      --line-2: #343a4d;
+      --text: #eceef4;
+      --text-2: #a6adbf;
+      --text-3: #7a8197;
+      --accent: #6cc6ff;
+      --red: #ff6b6b;
+      --green: #4ade9a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font: 14px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 820px; margin: 0 auto; padding: 28px 18px 110px; display: grid; gap: 16px; }
+    header.hero { display: flex; align-items: center; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg-1); }
+    header.hero img { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line-2); object-fit: cover; }
+    header.hero h1 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+    header.hero p { margin: 2px 0 0; color: var(--text-2); font-size: 13px; }
+    .hero-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+    section.card { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg-1); display: grid; gap: 12px; }
+    section.card h2 { margin: 0; font-size: 14px; color: var(--text); }
+    section.card p { margin: 0; color: var(--text-2); font-size: 13px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, a.btn {
+      min-height: 40px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 10px;
+      background: var(--bg-2); color: var(--text); font: 600 13px/1 inherit; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+    }
+    button:hover, a.btn:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #04141f; }
+    button.danger { border-color: rgba(255, 107, 107, .45); color: #ffb4b4; }
+    .field-row { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr) auto; }
+    input.inp {
+      min-height: 40px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 10px;
+      background: var(--bg); color: var(--text); font: 13px ui-monospace, Menlo, monospace;
+    }
+    pre#result {
+      margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px;
+      background: var(--bg); color: var(--text-2); font: 12px/1.5 ui-monospace, Menlo, monospace;
+      overflow-x: auto; white-space: pre-wrap; min-height: 44px;
+    }
+    .popup-modal {
+      position: fixed; inset: 0; z-index: 2147483600; background: rgba(0, 0, 0, .55);
+      display: grid; place-items: center; padding: 16px;
+    }
+    .popup-modal[hidden] { display: none !important; }
+    .popup-dialog {
+      width: min(100vw - 24px, 380px); border: 1px solid var(--line-2); border-radius: 18px;
+      overflow: hidden; background: var(--bg); box-shadow: 0 24px 60px rgba(0, 0, 0, .65);
+    }
+    .popup-dialog iframe { display: block; width: 100%; height: 470px; border: 0; background: var(--bg); }
+    @media (max-width: 600px) {
+      header.hero { flex-wrap: wrap; }
+      .hero-actions { margin-left: 0; width: 100%; }
+    }
+  </style>
+  <script src="runtime/chrome-shim.js"></script>
+  <script src="content/bridge.js"></script>
+  <script src="content/content.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <img src="assets/aether-orb.webp" width="44" height="44" alt="Aether orb">
+      <div>
+        <h1>Aether | NEYY Inspector 1.5.0</h1>
+        <p>Live target page with floating orb, radial menu, resizable bottom sheet, and workbench tools.</p>
+      </div>
+      <div class="hero-actions">
+        <button id="open-sheet" class="primary" type="button">Open DevTools</button>
+        <button id="open-popup" type="button">Extension Popup</button>
+        <a class="btn" href="app.html">Standalone View</a>
+        <a class="btn" href="/api/download-zip" download="NEYY-Aether-Inspector-v1_5_0.zip">Download ZIP</a>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="events-title">
+      <h2 id="events-title">Generate Live Page Events</h2>
+      <p>Trigger console messages, network requests, storage writes, and route changes, then inspect them via the floating Aether orb in the bottom-right corner.</p>
+      <div class="btn-row">
+        <button id="log" type="button">Console log</button>
+        <button id="warn" type="button">Console warn</button>
+        <button id="error" class="danger" type="button">Console error</button>
+        <button id="fetch" type="button">GET /api/demo</button>
+        <button id="post" type="button">POST /api/echo</button>
+        <button id="fetch-err" class="danger" type="button">GET /api/error-demo (500)</button>
+        <button id="route" type="button">Push route state</button>
+      </div>
+      <pre id="result">Ready. Tap the floating Aether orb (or hold 320ms for quick tools) to inspect this page.</pre>
+    </section>
+
+    <section class="card" aria-labelledby="dom-title">
+      <h2 id="dom-title">DOM, Storage &amp; Form Targets</h2>
+      <p>Use Elements → Pick to highlight and edit attributes, styles, or box model on any element below, or inspect Storage for local/session/cookie entries.</p>
+      <form id="sample-form" class="field-row" action="/api/echo" method="post">
+        <input id="sample" name="inspector_note" class="inp" value="editable element" aria-label="Sample input">
+        <button type="submit">Write to Storage</button>
+      </form>
+      <div class="btn-row">
+        <a class="btn" href="#events-title">Jump to Events</a>
+        <a class="btn" href="app.html?module=network">Open Network Tab</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="popup-modal" class="popup-modal" hidden>
+    <div class="popup-dialog" role="dialog" aria-label="Aether extension popup">
+      <iframe id="popup-frame" title="Aether popup"></iframe>
+    </div>
+  </div>
+
+  <script>
+    localStorage.setItem("neyy-inspector-fixture", "visible test value");
+    sessionStorage.setItem("neyy-inspector-session", "temporary test value");
+    if (!document.cookie.includes("neyy_demo_cookie=")) {
+      document.cookie = "neyy_demo_cookie=initial; path=/";
+    }
+
+    const resultNode = document.querySelector("#result");
+    const show = (val) => {
+      resultNode.textContent = typeof val === "string" ? val : JSON.stringify(val, null, 2);
+    };
+
+    document.querySelector("#log").addEventListener("click", () => {
+      const payload = { at: new Date().toISOString(), count: 3 };
+      console.log("Fixture log", payload);
+      show({ logged: payload });
+    });
+
+    document.querySelector("#warn").addEventListener("click", () => {
+      console.warn("Fixture warning: sample deprecation check");
+      show("Emitted console.warn");
+    });
+
+    document.querySelector("#error").addEventListener("click", () => {
+      console.error("Fixture error", new Error("Expected test error"));
+      show("Emitted console.error");
+    });
+
+    document.querySelector("#fetch").addEventListener("click", async () => {
+      try {
+        const response = await fetch("/api/demo", { headers: { "X-Inspector-Test": "demo-get" } });
+        show(await response.json());
+      } catch (err) {
+        console.error(err);
+      }
+    });
+
+    document.querySelector("#post").addEventListener("click", async () => {
+      try {
+        const response = await fetch("/api/echo", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sample: document.querySelector("#sample").value, sentAt: Date.now() })
+        });
+        show(await response.json());
+      } catch (err) {
+        console.error(err);
+      }
+    });
+
+    document.querySelector("#fetch-err").addEventListener("click", async () => {
+      const response = await fetch("/api/error-demo");
+      show({ status: response.status, body: await response.json() });
+    });
+
+    document.querySelector("#route").addEventListener("click", () => {
+      history.pushState({}, "", `${location.pathname}?fixture=${Date.now()}`);
+      console.info("Fixture route changed", location.href);
+      show(`Route updated to ${location.href}`);
+    });
+
+    document.querySelector("#sample-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const value = document.querySelector("#sample").value;
+      localStorage.setItem("neyy-custom-note", value);
+      sessionStorage.setItem("neyy-last-updated", new Date().toISOString());
+      console.info("Updated storage item neyy-custom-note =", value);
+      show({ saved: { "neyy-custom-note": value } });
+    });
+
+    document.querySelector("#open-sheet").addEventListener("click", () => {
+      chrome.tabs.sendMessage(1, { type: "OPEN_FLOATING_INSPECTOR" }).catch((err) => show(err.message));
+    });
+
+    const popupModal = document.querySelector("#popup-modal");
+    const popupFrame = document.querySelector("#popup-frame");
+    document.querySelector("#open-popup").addEventListener("click", () => {
+      popupFrame.src = `popup.html?t=${Date.now()}`;
+      popupModal.hidden = false;
+    });
+    popupModal.addEventListener("click", (event) => {
+      if (event.target === popupModal) popupModal.hidden = true;
+    });
+    window.addEventListener("message", (event) => {
+      if (event.origin === location.origin && event.data?.channel === "NEYY_POPUP" && event.data.action === "close") {
+        popupModal.hidden = true;
+      }
+    });
+  </script>
+</body>
+</html>

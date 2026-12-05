@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Aether | NEYY Inspector</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="runtime/chrome-shim.js"></script>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <main class="popup-shell">
+    <header class="brand-row">
+      <img class="brand-image" src="assets/aether-orb.webp" width="40" height="40" alt="">
+      <div><h1>Aether</h1><p>NEYY DevTools overlay</p></div>
+      <span class="version">1.5.0</span>
+    </header>
+
+    <section class="site-block" aria-labelledby="site-heading">
+      <p class="eyebrow" id="site-heading">CURRENT TAB</p>
+      <h2 id="page-title">Reading current tab...</h2>
+      <p class="site-url" id="page-url">Waiting for browser details</p>
+      <p class="message" id="status-message" role="status" aria-live="polite">Checking site permissions.</p>
+      <button class="button button-primary" id="enable-site" type="button">Enable on this site</button>
+      <button class="button button-secondary" id="disable-site" type="button" hidden>Disable on this site</button>
+      <button class="button button-secondary" id="open-inspector" type="button" disabled>Show floating inspector</button>
+    </section>
+
+    <section class="settings-block" aria-label="Capture settings">
+      <label class="setting-row" for="preserve-log">
+        <span><strong>Preserve log</strong><small>Keep console and network entries across reloads.</small></span>
+        <input id="preserve-log" type="checkbox" checked>
+      </label>
+      <label class="setting-row" for="network-capture">
+        <span><strong>Full Network Capture</strong><small>Capture raw headers, cookies, request payloads and response bodies for this tab.</small></span>
+        <input id="network-capture" type="checkbox">
+      </label>
+      <p class="small-note">Full capture stores raw Authorization and Cookie headers, browser cookies, request payloads and response bodies. Data stays in this browser profile and can contain active session credentials. Chrome may disconnect another DevTools session on this tab.</p>
+    </section>
+
+    <footer class="popup-footer">
+      <span id="permission-state">Page access is granted per site.</span>
+      <button id="clear-data" class="text-button" type="button">Clear all captured data</button>
+    </footer>
+  </main>
+</body>
+</html>

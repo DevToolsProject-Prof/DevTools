@@ -1,0 +1,6 @@
+{
+  "name": "Aether | NEYY Inspector",
+  "description": "In-page DevTools for mobile and desktop: floating orb, resizable bottom sheet, console with JS prompt, network recorder, element inspector and editable storage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

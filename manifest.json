@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "Aether | NEYY Inspector",
+  "version": "1.5.0",
+  "description": "In-page DevTools for mobile and desktop: floating orb, resizable bottom sheet, console with JS prompt, network recorder, element inspector and editable storage.",
+  "icons": {
+    "16": "assets/icon16.png",
+    "32": "assets/icon32.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting",
+    "webNavigation",
+    "debugger"
+  ],
+  "optional_permissions": [],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Aether | NEYY Inspector",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "32": "assets/icon32.png"
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "app.html",
+        "app.css",
+        "assets/aether-orb.webp",
+        "app.js",
+        "lib/core.mjs",
+        "ui/*.js"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ]
+    }
+  ]
+}
